@@ -1,0 +1,1124 @@
+/*
+  Churrasqueiras WIP
+  -----------------------------------------------------------------------
+  Tom:     artesanal e confiável; poucas cores, detalhe fino, bastante ar.
+  Ideia:   o selo da marca (anel prateado, chama de cobre e estrela)
+           como moldura da página.
+  Cores:   marrom escuro #401309, cobre #9B5625, cinza-claro #E9E7E7, prata.
+  Fontes:  Cinzel (letreiro do logo) + Figtree.
+  Layout:  faixas de largura total alternando marrom e cinza;
+           conteúdo até 1180px; empilha abaixo de 760px.
+
+  Índice
+    1. Variáveis
+    2. Base
+    3. Botões
+    4. Topo e menu
+    5. Hero
+    6. Diferenciais
+    7. Galeria
+    8. Quem faz (Wiro)
+    9. Como funciona
+   10. Contato
+   11. Rodapé
+   12. Foto ampliada
+   13. Botão flutuante do WhatsApp
+   14. Animações
+*/
+
+
+/* 1. Variáveis
+   ===================================================================== */
+
+:root {
+  --dark: #401309;
+  --deep: #2a0c05;
+  --copper: #9B5625;
+  --copper-hi: #d9955a;
+  --grey: #E9E7E7;
+  --paper: #f6f5f4;
+  --silver: #b9b6b3;
+  --ink: #2a1a14;
+  --muted: #6b5a52;
+  --on-dark: #ddd6d2;
+  --on-dark-muted: #d3c9c4;
+  --whatsapp: #25d366;
+
+  --serif: "Cinzel", "Trajan Pro", Georgia, serif;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --content: 1180px;
+  --gutter: max(5vw, 18px);
+  --header-offset: 76px;
+
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+
+  /* anel prateado com fio de cobre das fotos redondas */
+  --ring:
+    0 0 0 6px var(--deep),
+    0 0 0 9px var(--silver),
+    0 0 0 10px rgba(155, 86, 37, .6);
+
+  color-scheme: light;
+}
+
+
+/* 2. Base
+   ===================================================================== */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-offset);
+}
+
+body {
+  margin: 0;
+  background: var(--grey);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  overflow-x: clip;
+}
+
+/* trava a rolagem da página enquanto a foto ampliada está aberta */
+body:has(.lb[open]) {
+  overflow: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+/* guarda os ícones <symbol> reutilizados via <use> */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  color: var(--dark);
+}
+
+h3 {
+  font-size: 21px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--copper-hi);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  max-width: var(--content);
+  margin: 0 auto;
+}
+
+.band {
+  padding: clamp(56px, 8vw, 104px) var(--gutter);
+}
+
+.kicker {
+  margin: 0 0 18px;
+  font: 500 15px var(--sans);
+  color: var(--copper-hi);
+}
+
+.sub {
+  max-width: 60ch;
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* 3. Botões
+   ===================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 16px/1.2 var(--sans);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform .2s var(--ease-out),
+    filter .2s ease,
+    border-color .2s ease,
+    color .2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(.98);
+}
+
+.btn-fire {
+  background: linear-gradient(180deg, #b5672f, var(--copper) 55%, #7c3f18);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .3),
+    0 6px 18px -8px rgba(64, 19, 9, .7);
+}
+
+.btn-fire:hover {
+  filter: brightness(1.08);
+}
+
+.btn-line {
+  border: 1.5px solid var(--silver);
+  background: transparent;
+  color: var(--grey);
+}
+
+.btn-line:hover {
+  border-color: var(--copper-hi);
+  color: #fff;
+}
+
+
+/* 4. Topo e menu
+   ===================================================================== */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(42, 12, 5, .94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(185, 182, 179, .25);
+}
+
+.top-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  color: var(--grey);
+  text-decoration: none;
+}
+
+.brand img {
+  width: 34px;
+}
+
+.brand span {
+  font: 600 17px/1 var(--serif);
+  letter-spacing: .04em;
+}
+
+.brand b {
+  color: var(--copper-hi);
+  font-weight: 700;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav a {
+  padding: 10px 12px;
+  border-radius: 999px;
+  color: #d8d4d1;
+  font-size: 15px;
+  text-decoration: none;
+  transition: color .2s ease, background-color .2s ease;
+}
+
+.nav a:hover {
+  color: #fff;
+}
+
+.nav .nav-cta {
+  margin-left: 6px;
+  border: 1px solid var(--copper);
+  color: #fff;
+}
+
+.nav .nav-cta:hover {
+  background: var(--copper);
+}
+
+.menu-btn {
+  display: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--silver);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--grey);
+  font: 600 15px var(--sans);
+  cursor: pointer;
+  transition: border-color .2s ease;
+}
+
+.menu-btn:hover {
+  border-color: var(--copper-hi);
+}
+
+@media (max-width: 860px) {
+  .menu-btn {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 6px 0 12px;
+  }
+
+  .nav.is-open {
+    display: flex;
+  }
+
+  .nav a {
+    padding: 12px 4px;
+    border-bottom: 1px solid rgba(185, 182, 179, .15);
+    border-radius: 0;
+  }
+
+  .nav .nav-cta {
+    margin: 10px 0 0;
+    border-radius: 999px;
+    text-align: center;
+  }
+}
+
+
+/* 5. Hero
+   ===================================================================== */
+
+.hero {
+  padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(56px, 7vw, 96px);
+  background: radial-gradient(120% 90% at 78% 55%, #5a1c0c 0%, var(--dark) 45%, var(--deep) 100%);
+  color: var(--grey);
+}
+
+.hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+  max-width: var(--content);
+  margin: 0 auto;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 5.2vw, 58px);
+  line-height: 1.05;
+  color: #fff;
+}
+
+.lead {
+  max-width: 52ch;
+  margin: 22px 0 32px;
+  font-size: 18px;
+  color: var(--on-dark);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-art {
+  justify-self: center;
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--ring), 0 40px 70px -24px rgba(0, 0, 0, .7);
+}
+
+.hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 760px) {
+  .hero-in {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-art {
+    order: -1;
+    max-width: 320px;
+  }
+
+  .actions .btn {
+    width: 100%;
+  }
+}
+
+
+/* 6. Diferenciais
+   ===================================================================== */
+
+.services {
+  background: var(--grey);
+}
+
+.svc-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 48px);
+  margin-top: 40px;
+}
+
+.svc {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(155, 86, 37, .4);
+}
+
+.svc h3 {
+  font-size: 24px;
+  color: var(--dark);
+}
+
+.svc p {
+  max-width: 40ch;
+  margin: 8px 0 0;
+  color: #4a3a33;
+}
+
+.ico {
+  width: 64px;
+  height: 64px;
+  padding: 13px;
+  border: 2px solid var(--silver);
+  border-radius: 50%;
+  background: var(--paper);
+  fill: none;
+  stroke: var(--copper);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+@media (max-width: 760px) {
+  .svc-list {
+    grid-template-columns: 1fr;
+  }
+
+  .svc {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+
+/* 7. Galeria
+   ===================================================================== */
+
+.gallery {
+  background: var(--paper);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 190px;
+  grid-auto-flow: dense;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.g-item {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #d6d2cf;
+  cursor: zoom-in;
+}
+
+.g-item.t {
+  grid-row: span 2;
+}
+
+.g-item.w {
+  grid-column: span 2;
+}
+
+.g-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.g-item:focus-visible {
+  outline: 3px solid var(--copper);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .g-item:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.alt-dark {
+  margin: 24px 0 0;
+  color: var(--muted);
+}
+
+.alt-dark a {
+  color: var(--dark);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 150px;
+  }
+}
+
+@media (max-width: 420px) {
+  .grid {
+    grid-auto-rows: 120px;
+    gap: 8px;
+  }
+}
+
+
+/* 8. Quem faz (Wiro)
+   ===================================================================== */
+
+.viro {
+  background: radial-gradient(90% 120% at 20% 40%, #5a1c0c 0%, var(--dark) 50%, var(--deep) 100%);
+  color: var(--grey);
+}
+
+.viro-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+.viro-photo {
+  justify-self: center;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--ring), 0 30px 60px -20px rgba(0, 0, 0, .6);
+}
+
+.viro-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.viro h2 {
+  font-size: clamp(34px, 4.6vw, 52px);
+  color: #fff;
+}
+
+.viro-txt > p:not(.kicker) {
+  max-width: 48ch;
+  margin: 18px 0 0;
+  color: var(--on-dark);
+}
+
+.viro blockquote {
+  margin: 28px 0 32px;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--copper-hi);
+  font: 500 clamp(20px, 2.2vw, 25px)/1.35 var(--serif);
+  color: #fff;
+}
+
+.viro cite {
+  display: block;
+  margin-top: 12px;
+  font: 400 15px var(--sans);
+  font-style: normal;
+  color: var(--copper-hi);
+}
+
+@media (max-width: 760px) {
+  .viro-in {
+    grid-template-columns: 1fr;
+  }
+
+  .viro-photo {
+    max-width: 320px;
+  }
+}
+
+
+/* 9. Como funciona
+   ===================================================================== */
+
+.steps {
+  background: var(--paper);
+}
+
+.step-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step-list li {
+  position: relative;
+  padding-top: 64px;
+  counter-increment: step;
+}
+
+/* número do passo dentro de um círculo */
+.step-list li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--silver);
+  border-radius: 50%;
+  background: var(--grey);
+  font: 700 19px var(--serif);
+  color: var(--copper);
+}
+
+/* linha que liga um passo ao próximo */
+.step-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: 58px;
+  right: -16px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--copper), transparent);
+}
+
+.step-list h3 {
+  font-size: 19px;
+  color: var(--dark);
+}
+
+.step-list p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .step-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .step-list li::after {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .step-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* 10. Contato
+   ===================================================================== */
+
+.contact {
+  background: linear-gradient(180deg, var(--dark), var(--deep));
+  color: var(--grey);
+}
+
+.contact h2 {
+  color: #fff;
+}
+
+.contact .sub {
+  color: var(--on-dark-muted);
+}
+
+.contact-in {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.alt {
+  margin-top: 22px;
+  color: var(--on-dark-muted);
+}
+
+.alt a {
+  color: var(--copper-hi);
+}
+
+.quote-form {
+  display: grid;
+  gap: 6px;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.quote-form label {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.quote-form input,
+.quote-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1.5px solid #cfc9c5;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.4 var(--sans);
+  transition: border-color .2s ease;
+}
+
+.quote-form textarea {
+  resize: vertical;
+}
+
+.quote-form input:focus,
+.quote-form textarea:focus {
+  border-color: var(--copper);
+  outline: 2px solid rgba(155, 86, 37, .25);
+  outline-offset: 0;
+}
+
+.quote-form [aria-invalid="true"] {
+  border-color: #a3261a;
+}
+
+.quote-form .btn {
+  margin-top: 4px;
+}
+
+.err {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: #a3261a;
+}
+
+@media (max-width: 760px) {
+  .contact-in {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* 11. Rodapé
+   ===================================================================== */
+
+.foot {
+  /* espaço extra embaixo para o botão flutuante não cobrir o texto */
+  padding: clamp(56px, 7vw, 80px) var(--gutter) 96px;
+  background: var(--grey);
+  color: var(--muted);
+}
+
+.foot p {
+  margin: 0;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+
+.foot-brand img {
+  width: 180px;
+}
+
+.foot-brand p {
+  max-width: 32ch;
+  margin-top: 20px;
+}
+
+.foot-title {
+  margin: 4px 0 18px;
+  font-size: 15px;
+  letter-spacing: .08em;
+  color: var(--copper);
+}
+
+.foot-links {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  color: var(--dark);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.foot-links a:hover {
+  color: var(--copper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.foot-ico {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  color: var(--copper);
+}
+
+.foot .foot-note {
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+/* linha de cobre com losango no meio, como no logo */
+.foot-bottom {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: clamp(40px, 5vw, 56px);
+  padding-top: 24px;
+  font-size: 14px;
+}
+
+.foot-bottom::before,
+.foot-bottom::after {
+  content: "";
+  position: absolute;
+  top: 0;
+}
+
+.foot-bottom::before {
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--copper) 15%, var(--copper) 85%, transparent);
+}
+
+.foot-bottom::after {
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--copper);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+@media (max-width: 760px) {
+  .foot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .foot-brand {
+    grid-column: 1 / -1;
+  }
+
+  .foot-bottom {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .foot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* 12. Foto ampliada
+   ===================================================================== */
+
+.lb {
+  max-width: min(94vw, 1100px);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.lb::backdrop {
+  background: rgba(20, 6, 2, .88);
+}
+
+.lb img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(94vw, 1100px);
+  max-height: 86vh;
+  border-radius: 12px;
+}
+
+.lb-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--silver);
+  border-radius: 50%;
+  background: rgba(42, 12, 5, .8);
+  color: #fff;
+  font: 400 28px/1 var(--sans);
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+
+.lb-btn:hover {
+  background: var(--copper);
+}
+
+.lb-close {
+  top: -14px;
+  right: -14px;
+}
+
+.lb-prev,
+.lb-next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lb-prev {
+  left: 10px;
+}
+
+.lb-next {
+  right: 10px;
+}
+
+
+/* 13. Botão flutuante do WhatsApp
+   ===================================================================== */
+
+.wa-float {
+  position: fixed;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--whatsapp);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .45);
+  transition: transform .2s var(--ease-out), box-shadow .2s ease;
+}
+
+.wa-float:hover {
+  transform: scale(1.06);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, .5);
+}
+
+.wa-float:focus-visible {
+  border-radius: 50%;
+}
+
+.wa-float svg {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+}
+
+@media (max-width: 420px) {
+  .wa-float {
+    width: 52px;
+    height: 52px;
+  }
+
+  .wa-float svg {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+
+/* 14. Animações
+   Discretas e curtas. Com "reduzir movimento" ligado no sistema,
+   a regra da seção 2 desliga todas elas.
+   ===================================================================== */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(.97);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(.6);
+  }
+}
+
+/* hero: texto sobe em sequência; a foto só "assenta" (sem sumir,
+   para não atrasar o carregamento da imagem principal) */
+.hero-txt > * {
+  animation: rise .6s var(--ease-out) backwards;
+}
+
+.hero-txt > :nth-child(2) { animation-delay: .08s; }
+.hero-txt > :nth-child(3) { animation-delay: .16s; }
+.hero-txt > :nth-child(4) { animation-delay: .24s; }
+
+.hero-art img {
+  animation: settle 1.4s var(--ease-out) backwards;
+}
+
+/* menu mobile abrindo */
+.nav.is-open {
+  animation: rise .25s var(--ease-out);
+}
+
+/* foto ampliada */
+.lb[open] {
+  animation: zoom-in .25s var(--ease-out);
+}
+
+.lb[open]::backdrop {
+  animation: fade-in .25s ease-out;
+}
+
+/* botão do WhatsApp aparece logo depois da página */
+.wa-float {
+  animation: pop-in .4s var(--ease-out) .8s backwards;
+}
+
+/* elementos que surgem ao rolar a página (classe aplicada pelo main.js) */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity .6s ease,
+    transform .6s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
